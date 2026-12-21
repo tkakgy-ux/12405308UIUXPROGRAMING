@@ -1,4 +1,4 @@
-/* 일본 풍경 이미지와 9주차의 짙은 초록·미색을 이어 쓴다. */
+/* 홈의 일본 풍경 이미지에 맞춘 공통 색상과 간격 */
 :root {
     --paper:#f7f7f2; --surface:#fff; --ink:#1d3a32; --muted:#4c645b;
     --line:#cbd6ca; --edge:#778f84; --tint:#e9efe3; --brand:#205344;

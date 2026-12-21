@@ -1,4 +1,4 @@
-// 기존 신청·여행 준비·말하기 연습과 입력 검증
+// 여행 계획 작성·저장, 상태별 목록과 회화 연습을 처리한다.
 const serviceName = "혼자 떠나는 일본 여행 회화";
 let isSubscribed = false;
 let submitCount = 0;

@@ -4,7 +4,7 @@
 
 - 확인 날짜와 환경  2026년 12월 21일, Windows PC, 공개 사이트는 ChatGPT 내장 브라우저 1366×900과 390×844, 두 주소 접속은 Microsoft Edge에서도 확인했습니다. 로컬 자동 검사는 Chrome 159에서 실행했습니다.
 - 대표 과업과 완료 기준  여행 계획을 저장하고 해당 카드에서 연습을 시작해 3/3을 확인한 후 같은 계획이 있는 목록으로 돌아옵니다.
-- [검증한 사이트 코드](https://github.com/tkakgy-ux/12405308UIUXPROGRAMING/commit/2132683dffca099a73ef2703f6217255d5553dd1) · [사이트 완성 보고서](REPORT.md)
+- [검증한 사이트 코드](https://github.com/tkakgy-ux/12405308UIUXPROGRAMING/commit/2132683dffca099a73ef2703f6217255d5553dd1) · [사이트 완성 보고서](REPORT.md) · [화면별 점검 자료](docs/README.md)
 
 ## 과업과 화면
 

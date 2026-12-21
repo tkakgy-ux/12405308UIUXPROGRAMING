@@ -41,5 +41,6 @@
 ## 5. 함께 낼 자료
 
 - [최종 점검표](CHECKLIST.md)
+- [수정 전후 화면 모음](docs/README.md) · [이미지 출처와 사용 위치](assets/README.md)
 - [PC 완료 화면](docs/result1366.png) · [모바일 완료 화면](docs/result390.png) · [모바일 입력 오류](docs/error390.png)
 - 이미지·아이콘 등 사용 자료 출처  9주차 프로젝트의 [일본 풍경 이미지](assets/images/japan.jpg)와 한·일 회화 예문을 이어 썼습니다. 로고는 CSS로 만들고 상태 기호는 문자로 표시했습니다. 화면 자료는 로컬 Chrome에서 같은 과업을 실행한 예시입니다.
