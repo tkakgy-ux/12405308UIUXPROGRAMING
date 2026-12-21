@@ -452,7 +452,7 @@ function route(move = true) {
         travelStarted = false;
     }
     for (const link of links) {
-        if (link === chosen) link.setAttribute("aria-current", "page");
+        if (link === chosen) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
     }
     for (const section of all("main > section, #training, #phraseActions")) {

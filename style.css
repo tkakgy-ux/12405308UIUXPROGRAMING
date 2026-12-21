@@ -33,7 +33,7 @@ header {display:flex; align-items:center; gap:12px; background:var(--surface); b
 .mark {display:inline-block; width:31px; height:31px; border-radius:50%; background:linear-gradient(155deg,transparent 53%,#224d41 54%),linear-gradient(25deg,#91a789 43%,transparent 44%),#d47c55}
 nav ul {display:flex; width:100%; align-items:center; flex-wrap:wrap; gap:4px; list-style:none; padding:0}
 nav a {width:100%; color:var(--muted); padding:10px 13px; font-size:15px}
-nav a:hover,nav a[aria-current] {background:var(--tint); color:var(--brand)}
+nav a:hover,nav a[aria-current="location"] {background:var(--tint); color:var(--brand)}
 #themeButton {font-size:14px; margin-left:auto}
 #menuToggle {display:none}
 main {max-width:1210px; margin:auto; padding:clamp(26px,4vw,64px) clamp(20px,4vw,64px) 20px}
@@ -63,7 +63,7 @@ input[type=radio],input[type=checkbox] {display:inline-block; width:19px; height
 fieldset {padding:0; border:0; min-width:0}
 .request-radio-row label,.request-check,.agree-row {display:flex; align-items:center; gap:8px; min-height:46px; cursor:pointer}
 .request-radio-row label {padding:8px 12px; border:1px solid var(--edge); border-radius:10px}
-.request-radio-row label:has(:checked) {background:var(--tint)}
+.request-radio-row label:has(:checked) {background:var(--tint); border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand); font-weight:800}
 .request-field,#requestExtraArea,.interaction-item,.travel-step,#practiceCard,#practiceFinished {margin-top:18px}
 #training button,#subscribeButton,#subscribeMessage,#practiceFeedback,#requestStatus:not(:empty),#practiceAnswer {margin:12px 6px 0 0}
 #practiceQuestion,#travelPhrase {font-size:24px; font-weight:bold; margin:12px 0}
@@ -79,9 +79,13 @@ fieldset {padding:0; border:0; min-width:0}
 dl {display:grid; grid-template-columns:auto 1fr; gap:10px 20px; padding:18px; margin-top:15px; background:var(--tint); border-radius:10px}
 dt {color:var(--muted)}
 dd {margin:0; font-weight:700; white-space:pre-wrap; min-width:0}
-#planList {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr)); gap:var(--gap); margin:16px 0}
+#planList {display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap); margin:16px 0}
+@media(min-width:701px){
+    #planList {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #planList > :only-child {grid-column:1 / -1}
+}
 .plan-card {min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:10px}
-.plan-card .actions {margin-top:auto; padding-top:10px}
+.plan-card .actions {width:100%; margin-top:auto; padding-top:10px}
 .plan-card .actions button {font-size:14px; padding:10px 12px}
 .plan-card dl {width:100%}
 .badge {color:var(--brand); font-weight:bold; font-size:14px}
@@ -94,7 +98,7 @@ dd {margin:0; font-weight:700; white-space:pre-wrap; min-width:0}
 .skip {position:fixed; left:10px; top:10px; z-index:5; background:var(--surface); color:var(--ink); padding:14px}
 .skip:not(:focus) {clip-path:inset(100%); width:1px; height:1px; padding:0; overflow:hidden; pointer-events:none}
 :focus-visible {outline:3px solid var(--focus); outline-offset:4px}
-nav a[aria-current],button[aria-pressed=true] {text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px}
+nav a[aria-current="location"],button[aria-pressed=true] {text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px}
 :where(button,input,a,textarea,select) {scroll-margin:20px}
 
 /* 12주차 — 같은 링크를 넓은 화면에서만 왼쪽에 고정한다. */
@@ -109,7 +113,7 @@ nav a[aria-current],button[aria-pressed=true] {text-decoration:underline; text-u
     .brand {justify-content:flex-start; margin-bottom:10px}
     nav ul {flex-direction:column; align-items:stretch; margin-top:12px}
     nav a {justify-content:flex-start; border-left:4px solid transparent; padding:13px 14px; font-size:16px}
-    nav a[aria-current] {border-color:var(--brand)}
+    nav a[aria-current="location"] {border-color:var(--brand)}
     #themeButton {margin:auto 0 0}
 }
 
@@ -128,7 +132,7 @@ nav a[aria-current],button[aria-pressed=true] {text-decoration:underline; text-u
     #menuToggle {display:inline-flex; margin-left:auto}
     nav,#themeButton {display:none; flex-basis:100%}
     nav.is-open,nav.is-open + #themeButton {display:flex}
-    nav li {flex:1 0 42%}
+    nav ul {flex-direction:column; align-items:stretch}
     nav a {justify-content:flex-start}
     .hero {grid-template-columns:1fr 1fr}
     .cta {font-size:14px; padding:8px 10px}
