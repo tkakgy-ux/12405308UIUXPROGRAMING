@@ -1,73 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>혼자 떠나는 일본 여행 회화</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-     <!-- 
-    사용자 : 일본어가 익숙하지 않은 일본 혼자 여행자
-    목적 : 여행에 필요한 기본 표현을 확인하고 미리 연습하기
-    핵심 행동 : 여행 상황에 필요한 표현 확인하기
-    정보 순서 : 소개 -> 회화 상황 -> 방법 -> 학습 소식 신청
-    수업에 나오는 내용을 토대로 일본여행을 고민하던중 실제 도움이 될수 있는
-    환경을 만들어 보고자 프로젝트를 변경하게되었습니다.
-     -->
-     <header>
-        <h1>혼자 떠나는 일본 여행 회화</h1>
-        <p>일본 여행에 필요한 기본 표현을 확인하고, 여행 전에 연습합니다.</p>
-        <nav aria-label="주요 메뉴">
-            <a href="#about">서비스 소개</a>
-            <a href="#features">여행 회화 상황</a>
-            <a href="#steps">이용 방법</a>
-            <a href="#travel-request">나만의 학습 신청</a>
-            <a href="#travel-request">맞춤 학습 신청</a>
-            <a href="#subscribe">학습 소식 받기</a>
+    <script defer src="script.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">본문 바로가기</a>
+    <header>
+        <a class="brand" href="#about"><span class="mark" aria-hidden="true"></span>일본 여행 회화</a>
+        <a class="button cta" href="#travel-request"><span aria-hidden="true">＋</span> 계획 만들기</a>
+        <button id="menuToggle" class="secondary" aria-expanded="false" aria-controls="nav">메뉴 열기</button>
+        <nav id="nav" aria-label="주요 메뉴">
+            <ul>
+                <li><a href="#about">홈</a></li>
+                <li><a href="#features">상황별 회화</a></li>
+                <li><a href="#interaction-practice">말하기 연습</a></li>
+                <li><a href="#travel-request">학습 계획 작성</a></li>
+                <li><a href="#archive">내 계획</a></li>
+                <li><a href="#steps">이용 방법</a></li>
+                <li><a href="#subscribe">학습 소식</a></li>
+            </ul>
         </nav>
-     </header>
-     <main>
+        <button id="themeButton" class="secondary">어두운 테마로 바꾸기</button>
+    </header>
+    <main id="main" tabindex="-1">
         <section id="about">
-            <h2>서비스 소개</h2>
-            <h3>혼자 하는 일본 여행, 필요한 말부터 시작하기</h3>
-            <img src="assets/images/japan.jpg" alt="나만의 속도로, 일본 — 해와 산, 도리이가 있는 일본 여행 풍경">
-            <p>일본어가 익숙하지 않은 혼자 여행자를 위한 여행 회화 서비스를 준비하고 있습니다.</p>
-            <p>여행 중 필요한 표현을 찾아보고, 출발 전에는 자주 쓰는 표현을 연습할 수 있도록 구성할 예정입니다.</p>
+            <div class="hero">
+                <div>
+                    <p class="kicker" lang="en">JAPAN &nbsp; / &nbsp; PHRASE BOOK</p>
+                    <h1>혼자 떠나는<br>일본 여행 회화</h1>
+                    <p>혼자 일본을 여행하는 초보자를 위한 회화 연습장입니다. 여행 계획을 저장하고 상황별로 세 문장씩 말해 보세요.</p>
+                    <a class="button" href="#travel-request">학습 계획 만들기 <span aria-hidden="true">→</span></a>
+                </div>
+                <img src="assets/images/japan.jpg" alt="나만의 속도로, 일본 — 해와 산, 도리이가 있는 풍경" width="720" height="280">
+            </div>
         </section>
         <section id="features">
-            <h2>여행 회화 상황</h2>
-            
-            <div class="tabs" role="group" aria-label="여행 회화 상황 선택">
-                <button class="tab is-active" type="button" aria-pressed="true" data-target="#panel-food">음식점</button>
-                <button class="tab" type="button" aria-pressed="false" data-target="#panel-transport">교통</button>
-                <button class="tab" type="button" aria-pressed="false" data-target="#panel-hotel">숙소</button>
+            <h2>상황별 회화</h2>
+
+            <div class="tabs" role="tablist" aria-label="여행 회화 상황 선택">
+                <button class="tab is-active" type="button" role="tab" id="tab-food" aria-selected="true" tabindex="0" aria-controls="panel-food" data-target="#panel-food">음식점</button>
+                <button class="tab" type="button" role="tab" id="tab-transport" aria-selected="false" tabindex="-1" aria-controls="panel-transport" data-target="#panel-transport">교통</button>
+                <button class="tab" type="button" role="tab" id="tab-hotel" aria-selected="false" tabindex="-1" aria-controls="panel-hotel" data-target="#panel-hotel">숙소</button>
             </div>
-            <ul class="features-list">
-                <li class="feature-card panel is-active" id="panel-food">
+            <ul class="features-list" role="presentation">
+                <li class="feature-card panel is-active" id="panel-food" role="tabpanel" tabindex="0" aria-labelledby="tab-food">
                     <h3>음식점에서 주문하기</h3>
                     <p>혼자 왔어요. <span lang="ja">一人です。</span> (히토리데스)</p>
                 </li>
-                <li class="feature-card panel" id="panel-transport" hidden>
+                <li class="feature-card panel" id="panel-transport" role="tabpanel" tabindex="0" aria-labelledby="tab-transport" hidden>
                     <h3>교통 이용하기</h3>
                     <p>역은 어디인가요? <span lang="ja">駅はどこですか。</span> (에키와 도코데스카)</p>
                 </li>
-                <li class="feature-card panel" id="panel-hotel" hidden>
+                <li class="feature-card panel" id="panel-hotel" role="tabpanel" tabindex="0" aria-labelledby="tab-hotel" hidden>
                     <h3>숙소 이용하기</h3>
                     <p>예약했습니다. <span lang="ja">予約しています。</span> (요야쿠시테이마스)</p>
                 </li>
             </ul>
         </section>
-        
-        <section id="interaction-practice" class="settings-panel">
-            <h2>나의 여행 회화 준비</h2>
-            <div class="interaction-item">
-                <h3>화면 테마</h3>
-                <button id="themeButton" type="button">어두운 테마로 바꾸기</button>
-            </div>
+        <div id="phraseActions" class="actions">
+            <a class="button" id="quickLink" href="#interaction-practice">이 상황 연습하기</a>
+            <a class="textlink" href="#archive">내 계획 보기 →</a>
+        </div>
+        <div id="training" hidden>
+            <section id="interaction-practice" class="settings-panel">
+            <h2>말하기 연습</h2>
             <div class="interaction-item">
                 <label for="userName">여행자 이름 (10자 이내)</label>
                 <input id="userName" type="text" maxlength="10" aria-describedby="userNameCount">
@@ -82,7 +82,7 @@
                 <button id="startButton" type="button" disabled>여행 회화 준비 시작하기</button>
             </div>
         </section>
-        
+
         <section id="travelFlow" hidden>
             <h2>여행 회화 준비하기</h2>
             <p id="travelProgress" aria-live="polite">1 / 3 · 여행 정보 입력</p>
@@ -146,12 +146,17 @@
             </div>
             <button id="practiceBack" type="button">연습 종료하고 준비 완료로 돌아가기</button>
         </section>
-
-        <section id="travel-request" class="request-card" aria-labelledby="requestTitle">
-            <h2 id="requestTitle">나만의 일본 여행 회화 학습 신청</h2>
-            <p>여행 지역과 필요한 표현을 알려주면 나에게 맞는 학습 계획을 저장할 수 있습니다. 이 신청은 서버로 전송되지 않고 현재 브라우저에만 저장됩니다.</p>
+        </div>
+        <section id="travel-request" hidden>
+            <p class="kicker" lang="en">TRAVEL PLANNER</p>
+            <h2 id="requestTitle">학습 계획 작성</h2>
+            <p>계획은 이 브라우저에만 저장됩니다. 별명으로 작성해도 좋아요.</p>
+            <div id="recovery" role="status"></div>
             <form id="requestForm" novalidate aria-busy="false">
-                <div class="request-field">
+                <ol id="stages" aria-label="작성 순서"><li>여행 정보</li><li>회화 선택</li><li>내용 확인</li></ol>
+                <section data-stage="1">
+                    <h3 tabindex="-1">어디로 떠나세요?</h3>
+                    <div class="request-field">
                     <label for="requestName">여행자 이름 <span aria-hidden="true">*</span></label>
                     <input id="requestName" name="travelerName" type="text" maxlength="10" autocomplete="nickname" required aria-describedby="requestNameHelp requestNameFeedback">
                     <p id="requestNameHelp" class="field-help">2~10글자로 입력해주세요.</p>
@@ -176,13 +181,16 @@
                     <p id="requestRegionHelp" class="field-help">가장 먼저 방문할 지역을 선택하세요.</p>
                     <p id="requestRegionFeedback" class="field-feedback" aria-live="polite"></p>
                 </div>
-                <fieldset class="request-field">
+                </section>
+            <section data-stage="2" hidden>
+                <h3 tabindex="-1">어떤 상황을 연습할까요?</h3>
+                <fieldset class="request-field" aria-describedby="requestSituationFeedback">
                     <legend>가장 필요한 회화 상황 <span aria-hidden="true">*</span></legend>
                     <p id="requestSituationHelp" class="field-help">먼저 연습하고 싶은 상황을 하나 선택해주세요.</p>
                     <div class="request-radio-row">
-                        <label><input type="radio" name="requestSituation" value="음식점"> 음식점</label>
-                        <label><input type="radio" name="requestSituation" value="교통"> 교통</label>
-                        <label><input type="radio" name="requestSituation" value="숙소"> 숙소</label>
+                        <label><input type="radio" required aria-describedby="requestSituationFeedback" name="requestSituation" value="음식점"> 음식점</label>
+                        <label><input type="radio" required aria-describedby="requestSituationFeedback" name="requestSituation" value="교통"> 교통</label>
+                        <label><input type="radio" required aria-describedby="requestSituationFeedback" name="requestSituation" value="숙소"> 숙소</label>
                     </div>
                     <p id="requestSituationFeedback" class="field-feedback" aria-live="polite"></p>
                 </fieldset>
@@ -197,40 +205,73 @@
                         <p id="requestExtraFeedback" class="field-feedback" aria-live="polite">0 / 200글자 · 10글자 이상 필요</p>
                     </div>
                 </div>
-                <div class="request-actions">
-                    <button type="submit" id="requestSubmit">학습 계획 저장하기</button>
-                    <button type="button" id="requestReset" class="request-secondary">다시 작성</button>
+                </section>
+                <section data-stage="3" hidden>
+                    <h3 tabindex="-1">이대로 저장할까요?</h3>
+                    <dl id="summary"></dl>
+                </section>
+                <div class="actions">
+                    <button type="button" id="prev" class="secondary" hidden>이전 단계</button>
+                    <button type="submit" id="requestSubmit">회화 선택하기</button>
+                    <button type="button" id="requestReset" class="quiet">처음부터 입력하기</button>
                 </div>
-                <p id="requestStatus" role="status" aria-live="polite">필수 항목을 입력하면 학습 계획을 저장할 수 있습니다.</p>
             </form>
+            <p id="requestStatus" role="status"></p>
+            <div id="complete" hidden>
+                <h3 tabindex="-1">계획을 저장했어요.</h3>
+                <p id="savedInfo"></p>
+                <div class="actions"><a class="button" href="#archive">내 계획 보기</a>
+                <button class="secondary" id="again">새 계획 만들기</button></div>
+            </div>
         </section>
-
-        <section id="steps">
+        <section id="archive" hidden>
+            <p class="kicker" lang="en">MY PLANS</p>
+            <h2>내 계획</h2>
+            <div class="filters" role="group" aria-label="계획 상태">
+                <button data-filter="all" aria-pressed="true">전체</button>
+                <button data-filter="active" aria-pressed="false">저장됨</button>
+                <button data-filter="cancelled" aria-pressed="false">취소됨</button>
+            </div>
+            <p id="archiveStatus" role="status"></p>
+            <div id="planList"></div>
+            <div class="actions">
+                <button id="emptyAction" class="secondary" hidden>전체 보기</button>
+                <a href="#travel-request" class="button">계획 만들기</a>
+            </div>
+        </section>
+        <section id="steps" hidden>
             <h2>이용 방법</h2>
-            <ol>
-                <li>여행자 이름을 입력하고 이용 안내를 확인합니다.</li>
-                <li>여행 회화 준비를 시작하고 이름과 출발 날짜를 입력합니다.</li>
-                <li>음식점, 교통, 숙소 중 필요한 상황을 선택합니다.</li>
-                <li>입력한 내용을 확인하고 준비를 완료합니다.</li>
-                <li>완료 화면의 일본어 표현을 소리 내어 읽어봅니다.</li>
-                <li>맞춤 학습 신청 폼에서 여행 지역과 필요한 회화 상황을 선택해 저장합니다.</li>
+            <ol class="guide">
+                <li><strong>상황별 회화</strong>에서 음식점·교통·숙소 중 하나를 골라 일본어와 발음을 확인하세요.</li>
+                <li><strong>말하기 연습</strong>에서 안내를 확인하고 여행 정보와 상황을 선택하세요. 먼저 소리 내어 말한 뒤 정답을 확인하세요.</li>
+                <li><strong>학습 계획 작성</strong>에서 이름, 출발일, 지역과 연습할 상황을 입력하고 내용을 확인한 뒤 저장하세요.</li>
+                <li><strong>내 계획</strong>에서 저장된 계획을 확인하거나 취소할 수 있어요. 취소한 계획은 ‘취소됨’에서 되돌릴 수 있어요.</li>
             </ol>
+
+            <section id="faq" aria-label="자주 묻는 질문">
+                <h3>자주 묻는 질문</h3>
+                <h4><button aria-expanded="false" aria-controls="answerDraft">새로고침하면 작성한 내용이 사라지나요?</button></h4>
+                <p id="answerDraft" hidden>같은 탭에서는 작성한 내용과 단계가 복구돼요. 처음부터 입력하거나 저장을 마치면 임시 내용만 지워져요.</p>
+                <h4><button aria-expanded="false" aria-controls="answerFind">취소한 계획을 다시 쓸 수 있나요?</button></h4>
+                <p id="answerFind" hidden>내 계획에서 ‘취소됨’을 누르고 원하는 카드의 ‘취소 되돌리기’를 선택하세요. ‘저장됨’에서 다시 확인할 수 있어요.</p>
+                <h4><button aria-expanded="false" aria-controls="answerLocal">다른 휴대전화에서도 계획이 보이나요?</button></h4>
+                <p id="answerLocal" hidden>계획은 지금 사용하는 기기의 브라우저에 저장돼요. 다른 기기와 자동으로 동기화되지는 않아요.</p>
+            </section>
+
+            <a href="#features" class="button">표현 살펴보기</a>
         </section>
         <section id="subscribe" class="subscribe-card">
             <h2>학습 소식 받기</h2>
             <form id="subscribeForm">
                 <label for="email">이메일</label>
-                <input type="email" id="email" name="email">
+                <input type="email" required id="email" name="email">
                 <button id="subscribeButton" type="submit">학습 소식 신청하기</button>
             </form>
             <p id="subscribeMessage" aria-live="polite">
-                이메일을 입력한 뒤 신청해주세요.
+                연습용 신청 폼입니다. 이메일을 저장하거나 발송하지 않습니다.
             </p>
         </section>
-     </main>
-     <footer>
-        <small>© 2026 혼자 떠나는 일본 여행 회화</small>
-     </footer>
-    <script src="script.js"></script>
-  </body>
+        <footer>© 2026 혼자 떠나는 일본 여행 회화</footer>
+    </main>
+</body>
 </html>

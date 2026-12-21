@@ -1,10 +1,11 @@
+// 기존 신청·여행 준비·말하기 연습과 입력 검증
 const serviceName = "혼자 떠나는 일본 여행 회화";
 let isSubscribed = false;
 let submitCount = 0;
 
 function makeSubscribeMessage(email, subscribed) {
     if (subscribed === true) {
-        return email + "로 신청이 완료되었습니다.";
+        return "입력을 확인했습니다. 연습용 화면으로 실제 메일은 발송되지 않습니다.";
     }
 
     return "이메일을 입력한 뒤 신청해주세요.";
@@ -14,11 +15,6 @@ const subscribeForm = document.querySelector("#subscribeForm");
 const emailInput = document.querySelector("#email");
 const subscribeButton = document.querySelector("#subscribeButton");
 const subscribeMessage = document.querySelector("#subscribeMessage");
-
-console.log(subscribeForm);
-console.log(emailInput);
-console.log(subscribeButton);
-console.log(makeSubscribeMessage);
 
 function handleSubscribe(event) {
     event.preventDefault();
@@ -40,7 +36,7 @@ function handleSubscribe(event) {
 
     subscribeMessage.classList.add("is-success");
 
-    subscribeButton.textContent = "신청 완료";
+    subscribeButton.textContent = "입력 확인 완료";
     subscribeButton.disabled = true;
 }
 
@@ -83,7 +79,8 @@ const panels = document.querySelectorAll(".panel");
 function resetTabsAndPanels() {
     tabs.forEach(function (tab) {
         tab.classList.remove("is-active");
-        tab.setAttribute("aria-pressed", "false");
+        tab.setAttribute("aria-selected", "false");
+        tab.tabIndex = -1;
     });
     panels.forEach(function (panel) {
         panel.classList.remove("is-active");
@@ -94,7 +91,8 @@ function resetTabsAndPanels() {
 function activateTab(clickedTab) {
     const targetPanel = document.querySelector(clickedTab.dataset.target);
     clickedTab.classList.add("is-active");
-    clickedTab.setAttribute("aria-pressed", "true");
+    clickedTab.setAttribute("aria-selected", "true");
+    clickedTab.tabIndex = 0;
     targetPanel.classList.add("is-active");
     targetPanel.hidden = false;
 }
@@ -105,6 +103,15 @@ function handleTabClick(event) {
 }
 tabs.forEach(function (tab) {
     tab.addEventListener("click", handleTabClick);
+    tab.addEventListener("keydown", event => {
+        const i = Array.from(tabs).indexOf(tab);
+        const next = {ArrowRight:(i+1)%tabs.length, ArrowLeft:(i+tabs.length-1)%tabs.length,
+                      Home:0, End:tabs.length-1}[event.key];
+        if (!Number.isInteger(next)) return;
+        event.preventDefault();
+        tabs[next].focus();
+        tabs[next].click();
+    });
 });
 
 const travelFlow = document.querySelector("#travelFlow");
@@ -142,6 +149,7 @@ function showTravelStep(step) {
 
 startButton.addEventListener("click", function () {
     if (!agreeCheck.checked) return;
+    if (practiceActive || !practiceFlow.hidden) clearPractice();
     travelFlow.hidden = false;
     if (!travelStarted) {
         travelName.value = userNameInput.value.trim();
@@ -171,7 +179,7 @@ travelSituation.addEventListener("change", function () {
     situationHelp.textContent = situationData[travelSituation.value].help;
 });
 document.querySelector("#travelBack2").addEventListener("click", function () {
-    showTravelStep(1); 
+    showTravelStep(1);
 });
 document.querySelector("#travelNext2").addEventListener("click", function () {
     const selected = situationData[travelSituation.value];
@@ -260,8 +268,10 @@ function showPracticeCard() {
     document.querySelector("#practiceReveal").focus();
 }
 
-function startPractice() {
-    if (currentTravelStep !== 4 || !agreeCheck.checked) return;
+let fromCard = false;
+function startPractice(direct) {
+    if (direct === true) fromCard = true;
+    if (currentTravelStep !== 4 || (!fromCard && !agreeCheck.checked)) return;
     practiceQueue = practiceData[travelSituation.value].slice();
     rememberedCount = 0;
     retryCount = 0;
@@ -287,7 +297,7 @@ document.querySelector("#practiceRemember").addEventListener("click", function (
     if (!practiceActive || !practiceRevealed) return;
     practiceQueue.shift();
     rememberedCount += 1;
-    practiceFeedback.textContent = "모든 학습을 끝마쳤습니다.";
+    practiceFeedback.textContent = practiceQueue.length ? "다음 표현을 말해 보세요." : "연습을 마쳤습니다.";
     showPracticeCard();
 });
 document.querySelector("#practiceRetry").addEventListener("click", function () {
@@ -297,6 +307,9 @@ document.querySelector("#practiceRetry").addEventListener("click", function () {
     showPracticeCard();
 });
 function clearPractice() {
+    fromCard = false;
+    $("#interaction-practice").hidden = false;
+    $("#practiceBack").textContent = "연습 종료하고 준비 완료로 돌아가기";
     practiceQueue = [];
     rememberedCount = 0;
     retryCount = 0;
@@ -307,9 +320,16 @@ function clearPractice() {
     practiceFeedback.textContent = "";
 }
 document.querySelector("#practiceBack").addEventListener("click", function () {
+    if (fromCard) {
+        clearPractice();
+        travelStarted = false;
+        currentTravelStep = 1;
+        location.hash = "#archive";
+        return;
+    }
     clearPractice();
     travelFlow.hidden = false;
-    showTravelStep(4); 
+    showTravelStep(4);
 });
 document.querySelector("#travelRestart").addEventListener("click", clearPractice);
 agreeCheck.addEventListener("change", function () {
@@ -393,102 +413,421 @@ function updateRequestExtra() {
         checkRequestExtra(requestAttempted);
     }
 }
-function validateRequest(showError) {
-    // 단락 평가를 위해 모두 검사하며, 첫 번째 오류 항목을 반환합니다.
-    const checks = [
-        [requestName, checkRequestName(showError)],
-        [requestDeparture, checkRequestDeparture(showError)],
-        [requestRegion, checkRequestRegion(showError)],
-        [requestSituationRadios[0], checkRequestSituation(showError)],
-        [requestExtraText, checkRequestExtra(showError)]
-    ];
-    return checks.find(item => !item[1]);
+
+// 10주차 — 해시 주소로 화면과 메뉴 상태를 함께 변경한다.
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const links = all("#nav a");
+const menu = $("#nav");
+const toggle = $("#menuToggle");
+const narrow = matchMedia("(max-width: 900px)");
+function setMenu(open) {
+    menu.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "메뉴 닫기" : "메뉴 열기";
 }
-function updateRequestOnEdit() {
-    validateRequest(requestAttempted);
-    if (requestStatus.classList.contains("is-error") || requestStatus.classList.contains("is-success")) {
-        requestStatus.textContent = "입력 내용이 변경되었습니다. 내용을 확인하고 저장해주세요.";
-        requestStatus.className = "";
+toggle.onclick = () => setMenu(!menu.classList.contains("is-open"));
+narrow.addEventListener("change", () => setMenu(false));
+
+// 11주차 — 키보드로 메뉴에서 빠져나오고 본문으로 건너뛴다.
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && menu.classList.contains("is-open")) {
+        setMenu(false);
+        toggle.focus();
+    }
+});
+$(".skip").onclick = e => {
+    e.preventDefault();
+    setMenu(false);
+    $("#main").focus();
+    window.scrollTo(0, 0);
+};
+
+function route(move = true) {
+    const chosen = links.find(link => link.hash === location.hash) || links[0];
+    const id = chosen.hash.slice(1);
+    if (fromCard && id !== "interaction-practice") {
+        clearPractice();
+        currentTravelStep = 1;
+        travelStarted = false;
+    }
+    for (const link of links) {
+        if (link === chosen) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+    }
+    for (const section of all("main > section, #training, #phraseActions")) {
+        const name = section.id;
+        const show = name === id || (name === "training" && id === "interaction-practice")
+            || (name === "features" && id === "about")
+            || (name === "phraseActions" && ["about","features"].includes(id));
+        section.hidden = !show;
+    }
+    if (id === "archive") renderPlans();
+    document.title = chosen.textContent + " | " + serviceName;
+    setMenu(false);
+    if (move) {
+        const title = fromCard ? $("#practiceFlow h2") : document.getElementById(id).querySelector("h1,h2");
+        title.tabIndex = -1;
+        title.focus({preventScroll:true});
+    }
+    window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", () => route());
+document.addEventListener("click", e => {
+    const anchor = e.target.closest("a[href^='#']");
+    if (!anchor || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (anchor.hash === "#travel-request" && !$("#complete").hidden) resetPlanner(false);
+    if (anchor.hash === location.hash) {
+        e.preventDefault();
+        route();
+    }
+});
+$("#quickLink").onclick = () => {
+    clearPractice();
+    travelFlow.hidden = true;
+    travelStarted = false;
+    currentTravelStep = 1;
+    travelSituation.value = $(".tab.is-active").dataset.target.slice(7);
+    situationHelp.textContent = situationData[travelSituation.value].help;
+};
+
+// 저장된 한 건을 읽어 오되 기존 키는 변경하지 않는다.
+const plansKey = "japanTravelPlans.v1";
+const filterButtons = all("[data-filter]");
+const list = $("#planList");
+let currentFilter = "all";
+let plans = [];
+function readPlans() {
+    const value = localStorage.getItem(plansKey);
+    const old = value === null && localStorage.getItem("japanTravelLearningRequest");
+    const rows = value !== null ? JSON.parse(value)
+        : old ? [{...JSON.parse(old), id:"legacy", cancelled:false}] : [];
+    if (!Array.isArray(rows) || !rows.every(p => p && typeof p.id === "string" &&
+        ["name","departure","region","situation"].every(key => typeof p[key] === "string"))) {
+        throw Error("저장된 계획 형식 오류");
+    }
+    return rows;
+}
+function storePlans(rows) {
+    localStorage.setItem(plansKey, JSON.stringify(rows));
+    plans = rows;
+}
+function createText(tag, css, text) {
+    const el = document.createElement(tag);
+    el.className = css;
+    el.textContent = text;
+    return el;
+}
+function showDetails(dl, data) {
+    dl.replaceChildren();
+    const info = [["여행자",data.name],["출발일",data.departure],["지역",data.region],
+                  ["회화 상황",data.situation],["추가 요청",data.extra || "없음"]];
+    for (const [label,value] of info) {
+        dl.append(createText("dt","",label),createText("dd","",value));
     }
 }
-[requestName, requestDeparture, requestRegion, requestExtraText].forEach(input => {
-    input.addEventListener("input", updateRequestOnEdit);
-    input.addEventListener("change", updateRequestOnEdit);
-});
-requestSituationRadios.forEach(radio => radio.addEventListener("change", updateRequestOnEdit));
-requestExtraCheck.addEventListener("change", () => {
-    updateRequestExtra();
-    updateRequestOnEdit();
-});
-
-requestForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    if (requestSubmitting) return;
-    requestAttempted = true;
-    requestDeparture.min = requestToday();
-    const invalidItem = validateRequest(true);
-    if (invalidItem) {
-        requestStatus.textContent = "저장하지 못했습니다. 표시된 오류 항목을 수정해주세요.";
-        requestStatus.className = "is-error";
-        invalidItem[0].focus();
+function selectFilter(value) {
+    currentFilter = value;
+    filterButtons.forEach(button => {
+        const selected = button.dataset.filter === currentFilter;
+        button.setAttribute("aria-pressed",String(selected));
+        button.classList.toggle("is-active",selected);
+    });
+    renderPlans();
+}
+filterButtons.forEach(button => button.onclick = () => selectFilter(button.dataset.filter));
+function focusFilter() {
+    $(".filters [aria-pressed=true]").focus();
+}
+$("#emptyAction").onclick = () => {
+    selectFilter("all");
+    focusFilter();
+};
+// 12주차 — 카드 한 건의 표시와 전체 목록의 필터·결과 수를 분리한다.
+function createPlanCard(plan) {
+    const card = createText("article", "plan-card" + (plan.cancelled ? " cancelled" : ""), "");
+    const state = plan.cancelled ? "취소됨" : "저장됨";
+    const title = plan.region + " · " + plan.situation;
+    const details = document.createElement("dl");
+    details.hidden = true;
+    details.id = "plan-" + plan.id;
+    showDetails(details, plan);
+    const actions = createText("div","actions","");
+    function action(key, label) {
+        const button = createText("button","secondary",label);
+        button.dataset.action = key;
+        button.dataset.id = plan.id;
+        button.setAttribute("aria-label",label+" · "+title+" · "+plan.name);
+        actions.append(button);
+        return button;
+    }
+    const open = action("open","내용 보기");
+    open.setAttribute("aria-controls",details.id);
+    open.setAttribute("aria-expanded","false");
+    action("toggle",plan.cancelled ? "취소 되돌리기" : "계획 취소");
+    if (!plan.cancelled) action("practice","바로 연습");
+    card.append(createText("span","badge",state),createText("h3","",title),
+        createText("p","",plan.name+" · "+plan.departure+" 출발"),details,actions);
+    return card;
+}
+function renderPlans() {
+    const status = $("#archiveStatus");
+    list.replaceChildren();
+    $("#emptyAction").hidden = true;
+    try { plans = readPlans(); }
+    catch {
+        status.textContent = "계획을 불러오지 못했어요. 브라우저의 저장 권한과 데이터를 확인해 주세요.";
         return;
     }
-    requestSubmitting = true;
-    requestForm.setAttribute("aria-busy", "true");
-    requestSubmit.disabled = true;
-    requestReset.disabled = true;
-    requestSubmit.textContent = "저장 중...";
-    requestStatus.textContent = "학습 계획을 저장하고 있습니다...";
-    requestStatus.className = "";
-    const formValues = new FormData(requestForm);
-    const data = {
-        name: String(formValues.get("travelerName") || "").trim(),
-        departure: String(formValues.get("departure") || ""),
-        region: String(formValues.get("region") || ""),
-        situation: String(formValues.get("requestSituation") || ""),
-        extra: String(formValues.get("extraText") || "").trim(),
-        savedAt: new Date().toISOString()
-    };
-    try {
-        // 저장 실패 시 입력값을 남기고 재시도할 수 있도록 예외 처리합니다.
-        await new Promise(resolve => setTimeout(resolve, 500));
-        localStorage.setItem("japanTravelLearningRequest", JSON.stringify(data));
-        requestStatus.textContent = "저장 완료! " + data.name + " 님의 " + data.region + " 여행 회화 학습 계획이 이 브라우저에 저장되었습니다.";
-        requestStatus.className = "is-success";
-    } catch (error) {
-        requestStatus.textContent = "브라우저 저장에 실패했습니다. 저장 공간 또는 브라우저 설정을 확인한 뒤 다시 시도해주세요. 입력 내용은 그대로 유지됩니다.";
-        requestStatus.className = "is-error";
-    } finally {
-        requestSubmitting = false;
-        requestForm.setAttribute("aria-busy", "false");
-        requestReset.disabled = false;
-        requestSubmit.disabled = false;
-        requestSubmit.textContent = "학습 계획 저장하기";
+    const rows = plans.filter(p => currentFilter === "all" || Boolean(p.cancelled) === (currentFilter === "cancelled"));
+    const label = $(".filters [aria-pressed=true]").textContent;
+    status.textContent = rows.length ? label+" · 학습 계획 "+rows.length+"건"
+        : !plans.length ? "전체 0건 · 아직 계획이 없어요. 첫 여행 계획을 만들어 보세요."
+        : label+" 0건 · 이 조건에 맞는 계획이 없어요. 전체 보기로 돌아가세요.";
+    $("#emptyAction").hidden = rows.length > 0 || currentFilter === "all";
+    rows.forEach(plan => list.append(createPlanCard(plan)));
+}
+list.onclick = e => {
+    const button = e.target.closest("button[data-action]");
+    if (!button) return;
+    const {action,id} = button.dataset;
+    const plan = plans.find(item => item.id === id);
+    if (!plan) return;
+    if (action === "open") {
+        const details = button.closest("article").querySelector("dl");
+        details.hidden = !details.hidden;
+        button.setAttribute("aria-expanded",String(!details.hidden));
+        button.textContent = details.hidden ? "내용 보기" : "내용 닫기";
+        button.setAttribute("aria-label",button.textContent+" · "+plan.region+" · "+plan.name);
+        return;
     }
+
+    // 기말 보완 — 저장한 여행 정보로 바로 세 문장을 연습한다.
+    if (action === "practice") {
+        const type = Object.keys(situationData).find(k => situationData[k].name === plan.situation);
+        if (!type) return;
+        clearPractice();
+        travelName.value = userNameInput.value = plan.name;
+        handleUserNameInput();
+        travelDate.value = plan.departure;
+        travelSituation.value = type;
+        situationHelp.textContent = situationData[type].help;
+        travelSummary.textContent = plan.name + " · " + plan.departure + " · " + plan.situation;
+        travelStarted = true;
+        // 안내 확인은 사용자가 직접 선택한다. 카드에서는 연습 문제만 연다.
+        currentTravelStep = 4;
+        travelResult.textContent = travelSummary.textContent;
+        travelPhrase.textContent = situationData[type].phrase;
+        travelReading.textContent = situationData[type].reading;
+        location.hash = "#interaction-practice";
+        startPractice(true);
+        $("#interaction-practice").hidden = true;
+        $("#practiceBack").textContent = "내 계획으로 돌아가기";
+        return;
+    }
+
+    try {
+        const fresh = readPlans();
+        storePlans(fresh.map(p => p.id === id ? {...p,cancelled:!plan.cancelled} : p));
+        renderPlans();
+        focusFilter();
+    } catch {
+        $("#archiveStatus").textContent = "변경을 저장하지 못했어요. 저장 권한을 확인하고 다시 시도하세요.";
+    }
+};
+window.addEventListener("storage", event => {
+    if (event.key === plansKey || event.key === null) renderPlans();
 });
 
-requestReset.addEventListener("click", function () {
+// 9주차의 검증 함수를 단계별로 호출한다.
+let stage = 1;
+const stages = all("[data-stage]");
+const labels = ["회화 선택하기","내용 확인하기","학습 계획 저장하기"];
+function values() {
+    return {
+        name: requestName.value, departure: requestDeparture.value, region: requestRegion.value,
+        situation: requestSituationRadios.find(r => r.checked)?.value || "",
+        extraEnabled: requestExtraCheck.checked, extra: requestExtraCheck.checked ? requestExtraText.value : ""
+    };
+}
+function showStage(n, focus = true) {
+    stage = n;
+    stages.forEach((s,i) => s.hidden = i+1 !== stage);
+    all("#stages li").forEach((li,i) => {
+        if (i+1 === stage) li.setAttribute("aria-current","step");
+        else li.removeAttribute("aria-current");
+    });
+    $("#prev").hidden = n === 1;
+    // 화면에 보이는 순서대로 Tab이 이동한다.
+    if (n === 3) requestSubmit.after($("#prev"));
+    else requestSubmit.before($("#prev"));
+    requestSubmit.textContent = labels[n-1];
+    if (stage === 3) showDetails($("#summary"), values());
+    if (focus) stages[n-1].querySelector("h3").focus();
+}
+function checkStage(n, show) {
+    const tests = n === 1 ? [[requestName,checkRequestName(show)],
+        [requestDeparture,checkRequestDeparture(show)],[requestRegion,checkRequestRegion(show)]]
+        : [[requestSituationRadios[0],checkRequestSituation(show)],[requestExtraText,checkRequestExtra(show)]];
+    return tests.find(pair => !pair[1])?.[0];
+}
+function message(text, error=false) {
+    requestStatus.classList.toggle("is-error",error);
+    requestStatus.textContent = text;
+}
+requestForm.addEventListener("input", e => {
+    if (e.target === requestExtraCheck) updateRequestExtra();
+    const bad = checkStage(stage,requestAttempted);
+    if (!bad || !requestAttempted) message("");
+    saveDraft();
+});
+$("#prev").onclick = () => {
+    requestAttempted = false;
+    message("");
+    showStage(stage-1);
+    saveDraft();
+};
+function resetPlanner(focus=true) {
     if (requestSubmitting) return;
     requestForm.reset();
     requestAttempted = false;
-    requestForm.setAttribute("aria-busy", "false");
-    requestSituationRadios.forEach(radio => radio.removeAttribute("aria-invalid"));
-    requestDeparture.min = requestToday();
+    $("#complete").hidden = true;
+    requestForm.hidden = false;
+    all("#requestForm [aria-invalid]").forEach(el => {
+        el.removeAttribute("aria-invalid");
+        el.classList.remove("has-error");
+    });
+    all(".field-feedback").forEach(el => {
+        el.className="field-feedback";
+        el.textContent="";
+    });
     updateRequestExtra();
-    [requestName, requestDeparture, requestRegion, requestExtraText].forEach(input => {
-        input.classList.remove("has-error");
-        input.removeAttribute("aria-invalid");
-    });
-    ["requestNameFeedback", "requestDepartureFeedback", "requestRegionFeedback", "requestSituationFeedback", "requestExtraFeedback"].forEach(id => {
-        const feedback = document.getElementById(id);
-        feedback.classList.remove("is-error", "is-valid");
-        feedback.textContent = "";
-    });
-    document.querySelector("#requestNameFeedback").textContent = "0 / 10글자 · 2글자 이상 필요";
-    document.querySelector("#requestExtraFeedback").textContent = "0 / 200글자 · 10글자 이상 필요";
-    requestStatus.textContent = "입력이 초기화되었습니다. 다시 작성할 수 있습니다.";
-    requestStatus.className = "";
-    requestSubmit.disabled = false;
-    requestSubmit.textContent = "학습 계획 저장하기";
-    requestName.focus();
+    $("#requestNameFeedback").textContent = "0 / 10글자";
+    clearDraft();
+    showStage(1,false);
+    message(focus ? "처음부터 입력할 수 있어요. 저장한 계획은 그대로 남아 있어요." : "");
+    if (focus) requestName.focus();
+}
+requestReset.onclick = $("#again").onclick = () => resetPlanner();
+requestForm.onsubmit = e => {
+    e.preventDefault();
+    if (requestSubmitting) return;
+    requestDeparture.min = requestToday();
+    requestAttempted = true;
+    for (let n=1;n<=Math.min(stage,2);n++) {
+        const bad = checkStage(n,true);
+        if (bad) {
+            showStage(n,false);
+            message("표시된 입력 항목을 확인해 주세요.",true);
+            bad.focus();
+            return;
+        }
+    }
+    message("");
+    requestAttempted = false;
+    if (stage < 3) {
+        showStage(stage+1);
+        saveDraft();
+    } else saveCurrentPlan();
+};
+async function saveCurrentPlan() {
+    const data = values();
+    data.name = data.name.trim();
+    data.extra = data.extra.trim();
+    data.id = Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+    data.savedAt = new Date().toISOString();
+    data.cancelled = false;
+    requestSubmitting = true;
+    requestForm.setAttribute("aria-busy","true");
+    all("#requestForm button").forEach(b => b.disabled=true);
+    requestSubmit.textContent = "저장 중…";
+    message("이 브라우저에 저장하는 중입니다.");
+    try {
+        await new Promise(done => setTimeout(done,400));
+        storePlans([data,...readPlans()]);
+    } catch {
+        message("저장에 실패했어요. 입력은 남아 있어요. 브라우저의 저장 권한이나 용량을 확인하고 다시 시도하세요.",true);
+        requestSubmit.textContent = "다시 저장하기";
+        return;
+    } finally {
+        requestSubmitting = false;
+        requestForm.setAttribute("aria-busy","false");
+        all("#requestForm button").forEach(b => b.disabled=false);
+        if (requestStatus.classList.contains("is-error") && !$("#travel-request").hidden) requestSubmit.focus();
+    }
+    clearDraft();
+    // 14주차 — 저장이 성공한 경우에만 새 카드가 보이도록 선택을 바꾼다.
+    selectFilter("active");
+    requestForm.hidden = true;
+    $("#complete").hidden = false;
+    $("#savedInfo").textContent = data.region+" · "+data.situation+" · "+data.departure+" 출발";
+    message("");
+    if (!$("#travel-request").hidden) $("#complete h3").focus();
+}
+
+// 13주차 — 질문의 열린 상태와 답변의 표시 여부를 함께 갱신한다.
+const questions = all("#faq button");
+function showAnswer(selected) {
+    const expand = selected.getAttribute("aria-expanded") !== "true";
+    for (const button of questions) {
+        const visible = button === selected && expand;
+        button.setAttribute("aria-expanded",String(visible));
+        document.getElementById(button.getAttribute("aria-controls")).hidden = !visible;
+    }
+}
+$("#faq").addEventListener("click", e => {
+    const question = e.target.closest("button");
+    if (question) showAnswer(question);
 });
+
+// 13주차 — 이 탭에서 작성하는 초안과 최종 계획의 저장소를 나눈다.
+const draftKey = "japanTravelDraft.v1";
+const recovery = $("#recovery");
+function saveDraft() {
+    try {
+        sessionStorage.setItem(draftKey,JSON.stringify({...values(),stage}));
+    } catch {
+        recovery.textContent = "임시 저장을 사용할 수 없어요. 새로고침하면 작성 내용이 사라집니다.";
+    }
+}
+function clearDraft() {
+    try {
+        sessionStorage.removeItem(draftKey);
+        recovery.textContent = "";
+    } catch {
+        recovery.textContent = "임시 저장소에 접근할 수 없어요. 이전 초안이 남아 있을 수 있습니다.";
+    }
+}
+function restoreDraft() {
+    let raw;
+    try { raw = sessionStorage.getItem(draftKey); }
+    catch { recovery.textContent = "이 탭은 임시 저장을 지원하지 않습니다."; return; }
+    if (!raw) return;
+    try {
+        const data = JSON.parse(raw);
+        if (!data || ![1,2,3].includes(data.stage) || typeof data.extraEnabled !== "boolean"
+            || !["name","departure","region","situation","extra"].every(k => typeof data[k] === "string")
+            || data.name.length > 10 || data.extra.length > 200
+            || ![...requestRegion.options].some(o => o.value === data.region)
+            || (data.situation && !requestSituationRadios.some(r => r.value === data.situation))) throw Error();
+        requestName.value = data.name;
+        requestDeparture.value = data.departure;
+        requestRegion.value = data.region;
+        requestSituationRadios.forEach(r => r.checked = r.value === data.situation);
+        requestExtraCheck.checked = data.extraEnabled;
+        requestExtraText.value = data.extra;
+        updateRequestExtra();
+        let n = data.stage;
+        if (n > 1 && checkStage(1,false)) n=1;
+        else if (n > 2 && checkStage(2,false)) n=2;
+        showStage(n,false);
+        recovery.textContent = "작성 중인 내용을 불러왔어요. "+n+"단계에서 이어서 입력하세요.";
+    } catch {
+        clearDraft();
+        recovery.textContent = "임시 내용을 읽지 못했어요. 새 계획을 작성해 주세요.";
+    }
+}
+
+showStage(1,false);
+restoreDraft();
+route(false);
